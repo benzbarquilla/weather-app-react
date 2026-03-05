@@ -7,16 +7,11 @@ import { HiLocationMarker } from "react-icons/hi";
 import { LiaTemperatureLowSolid } from "react-icons/lia";
 import { BsFillCloudsFill } from "react-icons/bs";
 import { BsFillCloudSunFill } from "react-icons/bs";
-
-const api = {
-  key: `f9de95d718c326dc1eeba3dd39597584`,
-  base: `https://api.openweathermap.org/data/2.5/`,
-};
+import { fetchWeather } from "./services/weatherApi";
 
 function App() {
   // Search State
   const [search, setSearch] = useState("");
-
   // Store weather object
   const [weather, setWeather] = useState(null);
 
@@ -29,14 +24,10 @@ function App() {
     }
     try {
       // Fetch data
-      const response = await fetch(
-        `${api.base}weather?q=${search}&units=metric&APPID=${api.key}`,
-      );
-      // Store sa object
-      const result = await response.json();
+      const result = await fetchWeather(search.trim());
       // Checks location
-      if (result.cod === "404") {
-        toast.error("Location not found");
+      if (result.cod !== 200) {
+        toast.error(result.message);
         return;
       }
       // Set
@@ -46,7 +37,11 @@ function App() {
     }
   };
 
-  // Function to handle search
+  function handleKeyPress(e) {
+    if (e.key === "Enter") {
+      handleSearch();
+    }
+  }
   function handleSearchChange(e) {
     setSearch(e.target.value);
   }
@@ -69,6 +64,8 @@ function App() {
           name=""
           id=""
           placeholder="Enter location..."
+          value={search}
+          onKeyDown={handleKeyPress}
           onChange={handleSearchChange}
         />
         <button onClick={handleSearch}>
@@ -82,7 +79,7 @@ function App() {
           <>
             <p>
               <HiLocationMarker />
-              {weather.name}
+              {weather.name}, {weather.sys.country}
             </p>
             <p>
               <LiaTemperatureLowSolid />
