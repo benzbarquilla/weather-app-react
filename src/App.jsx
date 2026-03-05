@@ -1,5 +1,12 @@
 import React, { useState } from "react";
 import weatherIcon from "./assets/weather-app.png";
+import toast, { Toaster } from "react-hot-toast";
+import { CiSearch } from "react-icons/ci";
+
+import { HiLocationMarker } from "react-icons/hi";
+import { LiaTemperatureLowSolid } from "react-icons/lia";
+import { BsFillCloudsFill } from "react-icons/bs";
+import { BsFillCloudSunFill } from "react-icons/bs";
 
 const api = {
   key: `f9de95d718c326dc1eeba3dd39597584`,
@@ -10,9 +17,6 @@ function App() {
   // Search State
   const [search, setSearch] = useState("");
 
-  // Error state
-  const [error, setError] = useState(null);
-
   // Store weather object
   const [weather, setWeather] = useState(null);
 
@@ -20,33 +24,25 @@ function App() {
   const handleSearch = async () => {
     // Prevent empty search
     if (!search) {
-      setError("Please enter a Location");
-      setWeather(null);
+      toast.error("Please enter a location");
       return;
     }
     try {
-      setError(null); // Error handler
-
       // Fetch data
       const response = await fetch(
         `${api.base}weather?q=${search}&units=metric&APPID=${api.key}`,
       );
-
       // Store sa object
       const result = await response.json();
-
       // Checks location
       if (result.cod === "404") {
-        setError("City Not Found");
-        setWeather(null);
+        toast.error("Location not found");
         return;
       }
-
       // Set
       setWeather(result);
-    } catch (error) {
-      console.log("Error fetching weather:", error);
-      setError("Error fetching weather");
+    } catch {
+      toast.error("Error fetching weather");
     }
   };
 
@@ -56,15 +52,18 @@ function App() {
   }
 
   return (
-    <div>
-      <div className="img-container">
+    <div className="mainContainer">
+      <Toaster position="bottom-right" reverseOrder={false} />
+      {/* Weather Icon */}
+      <div className="imgContainer">
         <img src={weatherIcon} alt="" />
       </div>
-      <header>
-        {/* Header */}
-        <h1>Weather App</h1>
-
-        {/* Search Box */}
+      {/* Header */}
+      <div className="header">
+        <p>Weather App</p>
+      </div>
+      {/* Input */}
+      <div className="searchInput">
         <input
           type="text"
           name=""
@@ -73,30 +72,30 @@ function App() {
           onChange={handleSearchChange}
         />
         <button onClick={handleSearch}>
-          <i className="fa-solid fa-magnifying-glass"></i>
+          <CiSearch size={30} />
         </button>
-      </header>
+      </div>
 
-      <div className="data">
-        {/* ERROR MESSAGE */}
-        {error && (
-          <div className="alert alert-danger alert-top fade show">
-            <strong>{error}</strong>
-            <button
-              type="button"
-              className="btn-close"
-              onClick={() => setError(null)}
-            ></button>
-          </div>
-        )}
-
+      <div className="dataContainer">
         {/* Only show if weather exists / Conditional Rendering*/}
         {weather && (
           <>
-            <p>{weather.name}</p>
-            <p>{weather.main.temp}°C</p>
-            <p>{weather.weather[0].main}</p>
-            <p>{weather.weather[0].description}</p>
+            <p>
+              <HiLocationMarker />
+              {weather.name}
+            </p>
+            <p>
+              <LiaTemperatureLowSolid />
+              {weather.main.temp}°C
+            </p>
+            <p>
+              <BsFillCloudsFill />
+              {weather.weather[0].main}
+            </p>
+            <p>
+              <BsFillCloudSunFill />
+              {weather.weather[0].description}
+            </p>
           </>
         )}
       </div>
